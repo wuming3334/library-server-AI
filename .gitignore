@@ -1,0 +1,3 @@
+# Project exclude paths
+/cloudlibrary-server/target/
+/cloudlibrary-server/src/main/resources/application-dev.yml

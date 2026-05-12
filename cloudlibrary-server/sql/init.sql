@@ -1,0 +1,69 @@
+-- 云借阅图书管理系统 - 初始化脚本（MySQL 8.0，utf8mb4）
+
+CREATE DATABASE IF NOT EXISTS cloudlibrary
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE cloudlibrary;
+
+DROP TABLE IF EXISTS borrow_record;
+DROP TABLE IF EXISTS book;
+DROP TABLE IF EXISTS category;
+DROP TABLE IF EXISTS user;
+
+CREATE TABLE user (
+  user_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(32) NOT NULL UNIQUE COMMENT '登录账号（用户名）',
+  password VARCHAR(128) NOT NULL COMMENT 'BCrypt 加密后的密码',
+  nickname VARCHAR(32) NULL COMMENT '昵称',
+  role VARCHAR(10) NOT NULL DEFAULT 'USER' COMMENT 'USER / ADMIN',
+  status TINYINT NOT NULL DEFAULT 0 COMMENT '0正常，1禁用',
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0未删，1已删',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE category (
+  category_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL UNIQUE,
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0未删，1已删',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE book (
+  book_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  author VARCHAR(50) NULL,
+  publisher VARCHAR(100) NULL,
+  isbn VARCHAR(20) NULL,
+  category_id BIGINT NULL,
+  price DECIMAL(10,2) NULL,
+  description TEXT NULL,
+  cover_url VARCHAR(255) NULL,
+  status VARCHAR(1) NOT NULL DEFAULT '0' COMMENT '0可借，1已借出，2下架',
+  is_recommend TINYINT NOT NULL DEFAULT 0,
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0未删，1已删',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_book_category_id (category_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE borrow_record (
+  record_id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  book_id BIGINT NOT NULL,
+  borrow_time DATETIME NOT NULL,
+  due_time DATETIME NOT NULL,
+  return_time DATETIME NULL,
+  status VARCHAR(1) NOT NULL DEFAULT '0' COMMENT '0借阅中，1已归还（逾期动态判定）',
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0未删，1已删',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_record_user (user_id),
+  INDEX idx_record_book (book_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 初始管理员账号
+INSERT INTO user (username, password, nickname, role, status, deleted)
+VALUES ('admin', '$2a$10$q9Y2UPS6aez/GWScqWUq9uuCaSzwpmmst87TSKPxdTo/RSSij4tW2', '管理员', 'ADMIN', 0, 0);
+

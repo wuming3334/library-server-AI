@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+jwt:
+  secret: CloudLibrarySecretKey2026!@#6666666666
+  expiration: 604800000
+
+web:
+  upload-path: ./uploads/
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
